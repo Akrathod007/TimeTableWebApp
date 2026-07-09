@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable Generator | Modern Education Dashboard</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Styles -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== LOADING OVERLAY (PDF/Image generation) ===================== -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <p id="loadingText">Generating your file...</p>
+  </div>
+</div>
+
+<!-- ===================== TOAST CONTAINER ===================== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===================== TOP NAVBAR ===================== -->
+<header class="navbar">
+  <div class="navbar-left">
+    <div class="logo-badge">
+      <i class="fa-solid fa-calendar-days"></i>
+    </div>
+    <div class="brand-text">
+      <h1>Timetable Generator</h1>
+      <span id="currentDate" class="current-date"></span>
+    </div>
+  </div>
+
+  <div class="navbar-right">
+    <button class="icon-btn" id="darkModeToggle" title="Toggle dark mode">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+    <button class="btn btn-ghost" id="importBtn" title="Import JSON">
+      <i class="fa-solid fa-file-import"></i><span class="btn-label">Import</span>
+    </button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button class="btn btn-ghost" id="exportBtn" title="Export JSON">
+      <i class="fa-solid fa-file-export"></i><span class="btn-label">Export</span>
+    </button>
+    <button class="btn btn-secondary" id="generateBtn">
+      <i class="fa-solid fa-wand-magic-sparkles"></i><span class="btn-label">Generate</span>
+    </button>
+    <button class="btn btn-primary" id="downloadPdfBtn">
+      <i class="fa-solid fa-file-pdf"></i><span class="btn-label">PDF</span>
+    </button>
+    <button class="btn btn-accent" id="exportDpBtn">
+      <i class="fa-brands fa-whatsapp"></i><span class="btn-label">DP</span>
+    </button>
+    <button class="btn btn-danger" id="resetBtn">
+      <i class="fa-solid fa-rotate-left"></i><span class="btn-label">Reset</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===================== MAIN LAYOUT ===================== -->
+<main class="app-layout">
+
+  <!-- ===================== LEFT SIDE PANEL — INPUT FORM ===================== -->
+  <aside class="side-panel glass-card">
+    <div class="panel-header">
+      <i class="fa-solid fa-sliders"></i>
+      <h2>Class Details</h2>
+    </div>
+
+    <form id="lectureForm" class="lecture-form" autocomplete="off">
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="batchName">Batch Name <span class="req">*</span></label>
+          <select id="batchName">
+            <option value="">Select batch</option>
+            <optgroup label="Weekdays - Morning">
+              <option value="Weekdays - Morning (Club)">Weekdays - Morning (Club)</option>
+              <option value="Weekdays - Morning (General)">Weekdays - Morning (General)</option>
+              <option value="Weekdays - Morning (Complementary)">Weekdays - Morning (Complementary)</option>
+            </optgroup>
+            <optgroup label="Weekdays - Evening">
+              <option value="Weekdays - Evening (Club)">Weekdays - Evening (Club)</option>
+              <option value="Weekdays - Evening (General)">Weekdays - Evening (General)</option>
+              <option value="Weekdays - Evening (Complementary)">Weekdays - Evening (Complementary)</option>
+            </optgroup>
+            <optgroup label="Weekends - Morning">
+              <option value="Weekends - Morning (Club)">Weekends - Morning (Club)</option>
+              <option value="Weekends - Morning (General)">Weekends - Morning (General)</option>
+              <option value="Weekends - Morning (Complementary)">Weekends - Morning (Complementary)</option>
+            </optgroup>
+            <optgroup label="Weekends - Evening">
+              <option value="Weekends - Evening (Club)">Weekends - Evening (Club)</option>
+              <option value="Weekends - Evening (General)">Weekends - Evening (General)</option>
+              <option value="Weekends - Evening (Complementary)">Weekends - Evening (Complementary)</option>
+            </optgroup>
+            <option value="__custom__">Custom / Other...</option>
+          </select>
+          <input type="text" id="batchNameCustom" class="hidden" placeholder="Type custom batch name">
+        </div>
+
+        <div class="form-field">
+          <label for="facultyName">Faculty Name <span class="req">*</span></label>
+          <select id="facultyName">
+            <option value="">Select faculty</option>
+            <option value="Tejas Sir">Tejas Sir</option>
+            <option value="Rahul Sir">Rahul Sir</option>
+            <option value="Ansh Sir">Ansh Sir</option>
+            <option value="Pragati Ma'am">Pragati Ma'am</option>
+            <option value="Jagrav Sir">Jagrav Sir</option>
+            <option value="Kavyan Sir">Kavyan Sir</option>
+            <option value="Samir Sir">Samir Sir</option>
+            <option value="Kamal Ma'am">Kamal Ma'am</option>
+            <option value="Madhusudan Sir">Madhusudan Sir</option>
+            <option value="__custom__">Custom / Other...</option>
+          </select>
+          <input type="text" id="facultyNameCustom" class="hidden" placeholder="Type custom faculty name">
+        </div>
+
+        <div class="form-field">
+          <label for="subjectName">Subject Name <span class="req">*</span></label>
+          <select id="subjectName">
+            <option value="">Select subject</option>
+            <option value="C">C</option>
+            <option value="C++">C++</option>
+            <option value="Java">Java</option>
+            <option value="Python">Python</option>
+            <option value="DS">DS</option>
+            <option value="SQL">SQL</option>
+            <option value="PL/SQL">PL/SQL</option>
+            <option value="HTML">HTML</option>
+            <option value="CSS">CSS</option>
+            <option value="JS">JS</option>
+            <option value="__custom__">Custom / Other...</option>
+          </select>
+          <input type="text" id="subjectNameCustom" class="hidden" placeholder="Type custom subject name">
+        </div>
+
+        <div class="form-field">
+          <label for="timeSlotPreset">Quick Time Slot</label>
+          <select id="timeSlotPreset">
+            <option value="">Custom (pick manually below)</option>
+            <option value="07:00,08:00">7:00 AM - 8:00 AM</option>
+            <option value="08:00,09:00">8:00 AM - 9:00 AM</option>
+            <option value="09:00,10:00">9:00 AM - 10:00 AM</option>
+            <option value="10:00,11:00">10:00 AM - 11:00 AM</option>
+            <option value="11:00,12:00">11:00 AM - 12:00 PM</option>
+            <option value="12:00,13:00">12:00 PM - 1:00 PM</option>
+            <option value="13:00,14:00">1:00 PM - 2:00 PM</option>
+            <option value="14:00,15:00">2:00 PM - 3:00 PM</option>
+            <option value="15:00,16:00">3:00 PM - 4:00 PM</option>
+            <option value="16:00,17:00">4:00 PM - 5:00 PM</option>
+            <option value="17:00,18:00">5:00 PM - 6:00 PM</option>
+            <option value="18:00,19:00">6:00 PM - 7:00 PM</option>
+            <option value="19:00,20:00">7:00 PM - 8:00 PM</option>
+          </select>
+        </div>
+
+        <div class="form-field half">
+          <label for="startTime">Start Time <span class="req">*</span></label>
+          <input type="time" id="startTime">
+        </div>
+
+        <div class="form-field half">
+          <label for="endTime">End Time <span class="req">*</span></label>
+          <input type="time" id="endTime">
+        </div>
+
+        <div class="form-field">
+          <label for="lectureType">Lecture Type <span class="req">*</span></label>
+          <select id="lectureType">
+            <option value="Regular">Regular</option>
+            <option value="Practice">Practice</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"><span>Select Days</span></div>
+
+      <div class="days-grid" id="daysGrid">
+        <label class="day-chip"><input type="checkbox" value="Monday"><span>Mon</span></label>
+        <label class="day-chip"><input type="checkbox" value="Tuesday"><span>Tue</span></label>
+        <label class="day-chip"><input type="checkbox" value="Wednesday"><span>Wed</span></label>
+        <label class="day-chip"><input type="checkbox" value="Thursday"><span>Thu</span></label>
+        <label class="day-chip"><input type="checkbox" value="Friday"><span>Fri</span></label>
+        <label class="day-chip"><input type="checkbox" value="Saturday"><span>Sat</span></label>
+        <label class="day-chip"><input type="checkbox" value="Sunday"><span>Sun</span></label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="addLectureBtn" class="btn btn-primary full-width">
+          <i class="fa-solid fa-plus"></i> Add Lecture
+        </button>
+        <button type="button" id="updateLectureBtn" class="btn btn-secondary full-width hidden">
+          <i class="fa-solid fa-pen"></i> Update Lecture
+        </button>
+        <button type="button" id="clearFormBtn" class="btn btn-ghost full-width">
+          <i class="fa-solid fa-broom"></i> Clear Form
+        </button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- ===================== RIGHT CONTENT AREA ===================== -->
+  <section class="content-area">
+
+    <!-- STATISTICS -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card glass-card fade-up">
+        <div class="stat-icon icon-indigo"><i class="fa-solid fa-book-open"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" data-count="0" id="statLectures">0</span>
+          <span class="stat-label">Total Lectures</span>
+        </div>
+      </div>
+      <div class="stat-card glass-card fade-up">
+        <div class="stat-icon icon-violet"><i class="fa-solid fa-chalkboard-user"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" data-count="0" id="statFaculty">0</span>
+          <span class="stat-label">Total Faculty</span>
+        </div>
+      </div>
+      <div class="stat-card glass-card fade-up">
+        <div class="stat-icon icon-cyan"><i class="fa-solid fa-flask"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" data-count="0" id="statSubjects">0</span>
+          <span class="stat-label">Total Subjects</span>
+        </div>
+      </div>
+      <div class="stat-card glass-card fade-up">
+        <div class="stat-icon icon-amber"><i class="fa-solid fa-clock"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" data-count="0" id="statHours">0</span>
+          <span class="stat-label">Total Hours</span>
+        </div>
+      </div>
+      <div class="stat-card glass-card fade-up">
+        <div class="stat-icon icon-rose"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" data-count="0" id="statBatches">0</span>
+          <span class="stat-label">Total Batches</span>
+        </div>
+      </div>
+      <div class="stat-card glass-card fade-up">
+        <div class="stat-icon icon-emerald"><i class="fa-solid fa-calendar-week"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" data-count="0" id="statDays">0</span>
+          <span class="stat-label">Days Used</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LECTURE LIST -->
+    <div class="panel glass-card fade-up">
+      <div class="panel-toolbar">
+        <div class="panel-title">
+          <i class="fa-solid fa-list-check"></i>
+          <h2>Lecture List</h2>
+        </div>
+        <div class="toolbar-controls">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search by subject, faculty or batch...">
+          </div>
+          <select id="sortSelect" class="sort-select">
+            <option value="time">Sort by Time</option>
+            <option value="faculty">Sort by Faculty</option>
+            <option value="subject">Sort by Subject</option>
+            <option value="batch">Sort by Batch</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="lecture-table">
+          <thead>
+            <tr>
+              <th>Batch</th>
+              <th>Subject</th>
+              <th>Faculty</th>
+              <th>Day(s)</th>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lectureTableBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+        <div class="empty-state" id="emptyLectures">
+          <i class="fa-regular fa-calendar-xmark"></i>
+          <p>No lectures added yet. Fill the form on the left to add your first class.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div class="panel glass-card fade-up" id="timetablePanel">
+      <div class="panel-toolbar">
+        <div class="panel-title">
+          <i class="fa-solid fa-table-cells-large"></i>
+          <h2>Generated Timetable</h2>
+        </div>
+      </div>
+
+      <div id="timetableCaptureArea" class="timetable-capture-area">
+        <div class="tt-header" id="ttHeaderInfo">
+          <div class="tt-header-main">
+            <h3 id="ttInstitution">Weekly Timetable</h3>
+          </div>
+          <div class="tt-header-date">
+            <span id="ttGenDate"></span>
+          </div>
+        </div>
+
+        <div id="batchSectionsContainer" class="batch-sections">
+          <!-- One .batch-section per batch, injected by JS -->
+        </div>
+
+        <div class="empty-state" id="emptyTimetable">
+          <i class="fa-regular fa-clock"></i>
+          <p>Add lectures and click <strong>Generate</strong> to build your timetable.</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- PDF-only hidden export template (kept off-screen, populated before capture) -->
+<div id="pdfExportRoot" class="pdf-export-root"></div>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="script.js"></script>
+</body>
+</html>
